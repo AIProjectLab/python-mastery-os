@@ -30,6 +30,22 @@
     --stage4: #ef4444;
     --stage5: #eab308;
     --stage6: #f97316;
+    --editor-bg: #13131a;
+    --toolbar-bg: #1a1a24;
+    --tabs-bg: #111118;
+    --output-bg: #0a0a10;
+    --notes-bg: #0a0a12;
+    --output-text: #c8ffde;
+  }
+
+  [data-theme="light"] {
+    --bg: #f4f6fb; --bg2: #ffffff; --bg3: #eef1f7;
+    --border: #d7dce8; --border2: #c2c9d8;
+    --text: #172033; --text2: #4b5870; --text3: #718096;
+    --accent: #5546d8; --accent2: #4435c2;
+    --green: #087f5b; --green2: #0b9b70; --red: #c53030; --yellow: #a16207;
+    --editor-bg: #fbfcff; --toolbar-bg: #e7ebf3; --tabs-bg: #eef1f7;
+    --output-bg: #f8fafc; --notes-bg: #f1f4f8; --output-text: #17603f;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -283,7 +299,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 6px 12px;
-    background: #1a1a24;
+    background: var(--toolbar-bg);
     border-bottom: 1px solid var(--border);
     flex-shrink: 0;
   }
@@ -334,7 +350,7 @@
     display: flex;
     align-items: center;
     gap: 0;
-    background: #111118;
+    background: var(--tabs-bg);
     border-bottom: 1px solid var(--border);
     flex-shrink: 0;
     padding: 0 12px;
@@ -373,7 +389,7 @@
     font-family: 'JetBrains Mono', monospace !important;
     font-size: 13px !important;
     line-height: 1.6 !important;
-    background: #13131a !important;
+    background: var(--editor-bg) !important;
   }
   .CodeMirror-scroll { min-height: 100%; }
 
@@ -383,7 +399,7 @@
     min-height: 60px;
     max-height: 70vh;
     flex-shrink: 0;
-    background: #0a0a10;
+    background: var(--output-bg);
     border-top: 1px solid var(--border);
     display: flex;
     flex-direction: column;
@@ -435,7 +451,7 @@
   .output-body::-webkit-scrollbar-track { background: transparent; }
   .output-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
   .output-placeholder { color: var(--text3); font-style: italic; }
-  .output-text { color: #c8ffde; white-space: pre-wrap; }
+  .output-text { color: var(--output-text); white-space: pre-wrap; }
   .output-error { color: var(--red); white-space: pre-wrap; }
   .ai-output { color: var(--text2); line-height: 1.7; font-size: 12.5px; font-family: 'Space Grotesk', sans-serif; }
   .ai-output strong { color: var(--text); }
@@ -650,7 +666,7 @@
   .notes-textarea {
     width: 100%;
     height: 80px;
-    background: #0a0a12;
+    background: var(--notes-bg);
     border: none;
     outline: none;
     padding: 10px 14px;
@@ -666,7 +682,7 @@
     font-size: 9px;
     font-family: 'JetBrains Mono', monospace;
     color: var(--text3);
-    background: #0a0a12;
+    background: var(--notes-bg);
     border-top: 1px solid var(--border);
   }
 
@@ -731,7 +747,7 @@
     align-items: center;
     gap: 8px;
     padding: 5px 12px;
-    background: #111118;
+    background: var(--tabs-bg);
     border-bottom: 1px solid var(--border);
     flex-shrink: 0;
   }
@@ -1114,6 +1130,12 @@
     max-height: 80px;
     overflow-y: auto;
   }
+  [data-theme="light"] .CodeMirror,
+  [data-theme="light"] .CodeMirror-gutters,
+  [data-theme="light"] .CodeMirror-linenumber { background: var(--editor-bg) !important; }
+  [data-theme="light"] .CodeMirror { color: var(--text) !important; }
+  [data-theme="light"] .CodeMirror-gutters { border-right-color: var(--border) !important; }
+  #quickRefView { background: var(--editor-bg) !important; color: var(--output-text) !important; }
 
 </style>
 </head>
@@ -1141,6 +1163,7 @@
       <div class="api-key-dot" id="apiDot"></div>
       <span id="apiLabel">AI Settings</span>
     </button>
+    <button class="api-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle light/dark mode">☀ Light</button>
   </div>
 </div>
 
@@ -1591,10 +1614,35 @@ let activeTab = 'output';
 let outputBuffer = '';
 let aiBuffer = '';
 
+function applyTheme(theme) {
+  const selected = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = selected;
+  localStorage.setItem('py_theme', selected);
+  const button = document.getElementById('themeBtn');
+  if (button) button.textContent = selected === 'light' ? '☾ Dark' : '☀ Light';
+  [editor, practiceEditor].forEach(cm => {
+    if (!cm) return;
+    cm.setOption('theme', selected === 'light' ? '' : 'dracula');
+    cm.getWrapperElement().style.background = 'var(--editor-bg)';
+    cm.refresh();
+  });
+}
+
+function toggleTheme() {
+  applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+}
+
+function initTheme() {
+  const saved = localStorage.getItem('py_theme');
+  const systemLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+  applyTheme(saved || (systemLight ? 'light' : 'dark'));
+}
+
 // ==========================================
 // INIT
 // ==========================================
 window.addEventListener('DOMContentLoaded', () => {
+  initTheme();
   initEditor();
   buildSidebar();
   
@@ -1622,7 +1670,7 @@ let practiceEditor = null;
 function initEditor() {
   const cmConfig = {
     mode: 'python',
-    theme: 'dracula',
+    theme: document.documentElement.dataset.theme === 'light' ? '' : 'dracula',
     lineNumbers: true,
     matchBrackets: true,
     indentUnit: 4,
@@ -1660,7 +1708,7 @@ function initEditor() {
   setTimeout(() => {
     // Fix CodeMirror background using event handlers (avoids race condition)
     function fixEditorBackground(cm) {
-      if (cm) cm.getWrapperElement().style.background = '#13131a';
+      if (cm) cm.getWrapperElement().style.background = 'var(--editor-bg)';
     }
     [editor, practiceEditor].forEach(cm => {
       if (cm) {
