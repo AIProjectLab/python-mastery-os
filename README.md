@@ -22,10 +22,8 @@
 
 ## Who made this
 
-**Abdul Wahab** · [AI for Real Education](https://www.youtube.com/@AIforRealEducation) — free, practical AI tools for students and teachers. No hype, no subscriptions.
+**Abdul Wahab** · [The AI Workshop](https://www.youtube.com/@AIWorkshopTools) — free, practical AI tools for students and teachers. No hype, no subscriptions.
 
-- 🎥 Tutorials: [youtube.com/@AIforRealEducation](https://www.youtube.com/@AIforRealEducation)
-- 📢 New tools: [WhatsApp Channel](https://whatsapp.com/channel/0029VbDHwa01iUxZrClsFm13)
-- 💬 Contact: [WhatsApp](https://wa.me/923159319433)
+- 🎥 Tutorials: [youtube.com/@AIWorkshopTools](https://www.youtube.com/@AIWorkshopTools)
 
 *Real AI for real classrooms.*
